@@ -1,22 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <script defer src="https://umami.palmtree.technology/script.js" data-website-id="99fb6f5b-11e3-45d1-82f8-c1fc195ed6d0"></script>
     <meta charset="UTF-8" />
+    <!-- build:strip (left out of the data URI build) -->
+    <script defer src="https://umami.palmtree.technology/script.js" data-website-id="99fb6f5b-11e3-45d1-82f8-c1fc195ed6d0"></script>
+    <!-- /build:strip -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>GitHub Repo Explorer & Downloader</title>
-    
+
+    <!-- build:strip (web fonts; the data URI falls back to system fonts) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-    
+    <!-- /build:strip -->
+
+    <!-- Every cdnjs.cloudflare.com script/stylesheet below is inlined by scripts/build.mjs -->
     <!-- Prism.js for Syntax Highlighting -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
     <!-- Marked.js for Markdown rendering -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
     <!-- JSZip for folder downloads -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <!-- DOMPurify to sanitize rendered Markdown -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.4/purify.min.js"></script>
 
     <style>
       :root {
@@ -40,7 +46,7 @@
       body {
         background-color: var(--bg-color);
         color: var(--text-primary);
-        font-family: 'Inter', sans-serif;
+        font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
         line-height: 1.6;
         padding: 20px;
       }
@@ -333,7 +339,7 @@
       .preview-filename {
         font-size: 0.82rem;
         color: var(--text-secondary);
-        font-family: 'Fira Code', monospace;
+        font-family: 'Fira Code', ui-monospace, Consolas, monospace;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -481,12 +487,24 @@
         font-weight: 600;
         color: white;
       }
-      #readme-content { padding: 30px; color: var(--text-primary); line-height: 1.6; }
-      #readme-content h1, #readme-content h2, #readme-content h3 { margin-top: 24px; margin-bottom: 16px; font-weight: 600; line-height: 1.25; border-bottom: 1px solid var(--border-color); padding-bottom: 0.3em; }
-      #readme-content p { margin-bottom: 16px; }
-      #readme-content code { padding: 0.2em 0.4em; background: rgba(110,118,129,0.4); border-radius: 6px; font-family: 'Fira Code', monospace; }
-      #readme-content pre { padding: 16px; background: #0d1117; border-radius: 6px; margin-bottom: 16px; overflow: auto; }
-      #readme-content pre code { background: transparent; padding: 0; white-space: pre !important; }
+      #readme-content { padding: 30px; }
+      .markdown-body { color: var(--text-primary); line-height: 1.6; overflow-wrap: anywhere; }
+      .markdown-body h1, .markdown-body h2, .markdown-body h3 { margin-top: 24px; margin-bottom: 16px; font-weight: 600; line-height: 1.25; border-bottom: 1px solid var(--border-color); padding-bottom: 0.3em; }
+      .markdown-body > :first-child { margin-top: 0; }
+      .markdown-body p, .markdown-body ul, .markdown-body ol, .markdown-body blockquote, .markdown-body table { margin-bottom: 16px; }
+      .markdown-body ul, .markdown-body ol { padding-left: 2em; }
+      .markdown-body a { color: var(--link-color); }
+      .markdown-body img { max-width: 100%; }
+      .markdown-body blockquote { padding: 0 1em; color: var(--text-secondary); border-left: 3px solid var(--border-color); }
+      .markdown-body table { border-collapse: collapse; display: block; overflow: auto; }
+      .markdown-body th, .markdown-body td { border: 1px solid var(--border-color); padding: 6px 13px; }
+      .markdown-body code { padding: 0.2em 0.4em; background: rgba(110,118,129,0.4); border-radius: 6px; font-family: 'Fira Code', ui-monospace, Consolas, monospace; }
+      .markdown-body pre { padding: 16px; background: #0d1117; border-radius: 6px; margin-bottom: 16px; overflow: auto; }
+      .markdown-body pre code { background: transparent; padding: 0; white-space: pre !important; }
+      #preview-content .markdown-body { padding: 24px; }
+      #preview-content .markdown-body pre { padding: 16px !important; background: #0d1117 !important; overflow: auto !important; margin-bottom: 16px !important; }
+      #preview-content .markdown-body code { font-size: 0.85em !important; }
+      #preview-content .markdown-body code:not(pre code) { display: inline !important; }
 
       /* ABSOLUTE FIX FOR ONE-LINE CODE BUG */
       #preview-content pre {
@@ -498,7 +516,7 @@
       }
 
       #preview-content code {
-        font-family: 'Fira Code', 'Consolas', monospace !important;
+        font-family: 'Fira Code', ui-monospace, Consolas, monospace !important;
         font-size: 14px !important;
         line-height: 1.5 !important;
         white-space: pre !important;
@@ -519,6 +537,61 @@
 
       .loading-spinner { text-align: center; padding: 40px; color: var(--text-secondary); }
 
+      /* Inline SVG icons */
+      .icon { width: 1.15em; height: 1.15em; fill: currentColor; flex-shrink: 0; vertical-align: -0.2em; }
+      .tree-item .icon { width: 18px; height: 18px; }
+      .spin { animation: spin 1s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      /* Repo tabs + ref picker */
+      .repo-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border-color); margin-bottom: 16px; }
+      .repo-tab {
+        background: none; border: none; border-bottom: 2px solid transparent; color: var(--text-secondary);
+        padding: 8px 14px; font-weight: 600; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+        font-family: inherit; margin-bottom: -1px;
+      }
+      .repo-tab:hover { color: white; }
+      .repo-tab.active { color: white; border-bottom-color: #f78166; }
+      .tree-header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+      #ref-select {
+        background: var(--card-bg); color: var(--text-primary); border: 1px solid var(--border-color);
+        border-radius: 6px; padding: 6px 10px; font-size: 0.8rem; max-width: 240px; font-family: inherit;
+      }
+      .hidden-panel { display: none !important; }
+
+      /* Releases */
+      #release-list { display: flex; flex-direction: column; gap: 16px; }
+      .release-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; }
+      .release-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; }
+      .release-head h3 { color: white; font-size: 1.2rem; margin-bottom: 4px; overflow-wrap: anywhere; }
+      .release-meta { font-size: 0.8rem; color: var(--text-secondary); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+      .release-meta code { font-family: 'Fira Code', ui-monospace, Consolas, monospace; color: var(--text-primary); }
+      .badges { display: flex; gap: 6px; }
+      .badge { font-size: 0.72rem; font-weight: 600; padding: 2px 10px; border-radius: 12px; border: 1px solid; }
+      .badge.latest { color: #3fb950; border-color: #238636; }
+      .badge.pre { color: #d29922; border-color: #9e6a03; }
+      .release-body { padding: 16px 20px; position: relative; }
+      .release-body.collapsed { max-height: 360px; overflow: hidden; }
+      .release-body.collapsed::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: linear-gradient(transparent, var(--card-bg)); }
+      .release-empty-notes { color: var(--text-secondary); font-style: italic; }
+      .text-btn { background: none; border: none; color: var(--link-color); cursor: pointer; font-size: 0.82rem; font-weight: 600; padding: 0 20px 12px; font-family: inherit; }
+      .release-assets { border-top: 1px solid var(--border-color); padding: 12px 20px; }
+      .release-assets summary { cursor: pointer; font-weight: 600; color: white; font-size: 0.9rem; }
+      .asset-list { list-style: none; margin-top: 10px; }
+      .asset-list li { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid rgba(48,54,61,0.6); font-size: 0.85rem; }
+      .asset-list li:first-child { border-top: none; }
+      .asset-list a { color: var(--link-color); text-decoration: none; flex: 1; overflow-wrap: anywhere; display: inline-flex; align-items: center; gap: 6px; }
+      .asset-list a:hover { text-decoration: underline; }
+      .asset-info { color: var(--text-secondary); font-size: 0.78rem; white-space: nowrap; }
+      .release-actions { padding: 0 20px 16px; }
+      .ghost-btn {
+        background: #21262d; color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 6px;
+        padding: 6px 12px; font-size: 0.8rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-family: inherit;
+      }
+      .ghost-btn:hover { border-color: var(--text-secondary); }
+      .panel-msg { padding: 30px; text-align: center; color: var(--text-secondary); }
+      .error-msg { color: #f85149; }
+
       @media (max-width: 800px) {
         .tree-container { grid-template-columns: 1fr; height: auto; }
         #tree-list { height: 250px; }
@@ -530,7 +603,8 @@
     <div class="container">
       <header id="main-header">
         <h1>GitHub Explorer</h1>
-        
+        <p style="color: var(--text-secondary); margin: -10px 0 18px; font-size: 0.9rem;">Tip: paste a GitHub link or <code>owner/repo</code> to jump straight to it.</p>
+
         <div class="mode-toggle">
           <button id="modeUser" class="mode-btn active">User Mode</button>
           <button id="modeRepo" class="mode-btn">Repo Search Mode</button>
@@ -547,7 +621,7 @@
       <!-- User Profile & Repo Grid -->
       <div id="profile-display">
         <div class="profile-card" id="profile-card" style="display: none;"></div>
-        
+
         <div class="filter-section">
           <h3 id="result-title">Repositories</h3>
           <input type="text" id="repoFilter" class="repo-filter" placeholder="Filter these results..." />
@@ -558,7 +632,7 @@
         <!-- Load More -->
         <div id="load-more-container">
           <button id="load-more-btn">
-            <span class="material-icons" style="font-size:18px;">expand_more</span>
+            <span data-icon="expand_more"></span>
             Load More Repositories
           </button>
           <div id="repo-count-label"></div>
@@ -568,23 +642,43 @@
       <!-- Repo Tree Viewer Section -->
       <div id="tree-viewer">
         <div class="back-to-grid" id="closeTree">
-          <span class="material-icons">arrow_back</span> Back to Results
+          <span data-icon="arrow_back"></span> Back to Results
         </div>
         <div class="tree-header-bar">
           <h2 id="viewing-repo-name" style="color: white;"></h2>
-          <button class="btn-dl-folder" id="dl-current-folder-btn" title="Download current folder as ZIP">
-            <span class="material-icons" style="font-size:16px;">folder_zip</span>
-            Download Folder
-          </button>
         </div>
-        <div id="breadcrumb"></div>
+        <div class="repo-tabs">
+          <button class="repo-tab active" data-tab="code"><span data-icon="code"></span> Code</button>
+          <button class="repo-tab" data-tab="releases"><span data-icon="tag"></span> Releases</button>
+        </div>
+
+        <!-- Releases panel -->
+        <div id="releases-panel" class="hidden-panel">
+          <div id="release-list"></div>
+          <div style="text-align: center; margin: 20px 0;">
+            <button class="ghost-btn" id="releases-more" style="display: none;"><span data-icon="expand_more"></span> Load more releases</button>
+          </div>
+        </div>
+
+        <!-- Code panel -->
+        <div id="code-panel">
+        <div class="tree-header-bar" style="gap: 10px; flex-wrap: wrap;">
+          <div id="breadcrumb" style="margin-bottom: 0; flex: 1;"></div>
+          <div class="tree-header-actions">
+            <select id="ref-select" title="Switch branch or tag"></select>
+            <button class="btn-dl-folder" id="dl-current-folder-btn" title="Download current folder as ZIP">
+              <span data-icon="folder_zip"></span>
+              Download Folder
+            </button>
+          </div>
+        </div>
         <div class="tree-container">
           <div id="tree-list"></div>
           <div id="file-preview">
             <div class="preview-header">
               <span class="preview-filename" id="preview-filename">No file selected</span>
               <a class="btn-dl-file hidden" id="dl-file-btn" title="Download this file">
-                <span class="material-icons" style="font-size:14px;">download</span>
+                <span data-icon="download"></span>
                 Download
               </a>
             </div>
@@ -597,10 +691,11 @@
         <!-- README section -->
         <div id="readme-container">
           <div class="readme-header">
-            <span class="material-icons" style="font-size: 18px;">menu_book</span>
+            <span data-icon="book"></span>
             README.md
           </div>
-          <div id="readme-content"></div>
+          <div id="readme-content" class="markdown-body"></div>
+        </div>
         </div>
       </div>
     </div>
@@ -623,49 +718,107 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
 
     <script>
+      // ─── Icons (inline SVG, so the page works without an icon font) ──────────
+      const ICON_PATHS = {
+        arrow_back: 'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
+        expand_more: 'M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z',
+        check: 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
+        refresh: 'M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z',
+        download: 'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',
+        folder: 'M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z',
+        file: 'M6 2c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6H6zm7 7V3.5L18.5 9H13z',
+        folder_zip: 'M20.54 5.23l-1.39-1.68C18.88 3.21 18.47 3 18 3H6c-.47 0-.88.21-1.16.55L3.46 5.23C3.17 5.57 3 6.02 3 6.5V19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6.5c0-.48-.17-.93-.46-1.27zM12 17.5L6.5 12H10v-2h4v2h3.5L12 17.5zM5.12 5l.81-1h12l.94 1H5.12z',
+        book: 'M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z',
+        code: 'M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z',
+        tag: 'M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58.55 0 1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41 0-.55-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z',
+        link: 'M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z'
+      };
+      const icon = (name, cls = '') =>
+        `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON_PATHS[name] || ''}"/></svg>`;
+      document.querySelectorAll('[data-icon]').forEach(el => { el.outerHTML = icon(el.dataset.icon); });
+
+      // ─── Safety helpers ──────────────────────────────────────────────────────
+      // Escape anything from the API before it goes into innerHTML.
+      const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+      ));
+      const encPath = (p) => p.split('/').map(encodeURIComponent).join('/');
+
+      const API = 'https://api.github.com';
+      async function gh(path) {
+        const res = await fetch(API + path);
+        if (!res.ok) {
+          if (res.status === 404) throw new Error('Not found');
+          if ((res.status === 403 || res.status === 429) && res.headers.get('x-ratelimit-remaining') === '0') {
+            const reset = Number(res.headers.get('x-ratelimit-reset')) * 1000;
+            const when = reset ? ` Resets at ${new Date(reset).toLocaleTimeString()}.` : '';
+            throw new Error(`GitHub API rate limit reached.${when}`);
+          }
+          throw new Error(`GitHub API error (${res.status})`);
+        }
+        return res.json();
+      }
+
       // ─── DOM refs ────────────────────────────────────────────────────────────
-      const inputSearch      = document.getElementById('inputSearch');
-      const searchBtn        = document.getElementById('searchBtn');
-      const profileDisplay   = document.getElementById('profile-display');
-      const treeViewer       = document.getElementById('tree-viewer');
-      const profileCard      = document.getElementById('profile-card');
-      const repoGrid         = document.getElementById('repo-grid');
-      const statusDiv        = document.getElementById('status');
-      const repoFilterInput  = document.getElementById('repoFilter');
-      const closeTree        = document.getElementById('closeTree');
-      const treeList         = document.getElementById('tree-list');
-      const previewContent   = document.getElementById('preview-content');
-      const breadcrumb       = document.getElementById('breadcrumb');
-      const viewingRepoName  = document.getElementById('viewing-repo-name');
-      const resultTitle      = document.getElementById('result-title');
-      const readmeContainer  = document.getElementById('readme-container');
-      const readmeContent    = document.getElementById('readme-content');
-      const modeUser         = document.getElementById('modeUser');
-      const modeRepo         = document.getElementById('modeRepo');
-      const loadMoreContainer = document.getElementById('load-more-container');
-      const loadMoreBtn      = document.getElementById('load-more-btn');
-      const repoCountLabel   = document.getElementById('repo-count-label');
-      const dlCurrentFolderBtn = document.getElementById('dl-current-folder-btn');
-      const dlFileBtn        = document.getElementById('dl-file-btn');
-      const previewFilename  = document.getElementById('preview-filename');
-      const dlToast          = document.getElementById('dl-toast');
-      const dlToastTitle     = document.getElementById('dl-toast-title');
-      const dlToastBar       = document.getElementById('dl-toast-bar');
-      const dlToastMsg       = document.getElementById('dl-toast-msg');
+      const $ = (id) => document.getElementById(id);
+      const inputSearch      = $('inputSearch');
+      const searchBtn        = $('searchBtn');
+      const profileDisplay   = $('profile-display');
+      const treeViewer       = $('tree-viewer');
+      const profileCard      = $('profile-card');
+      const repoGrid         = $('repo-grid');
+      const statusDiv        = $('status');
+      const repoFilterInput  = $('repoFilter');
+      const closeTree        = $('closeTree');
+      const treeList         = $('tree-list');
+      const previewContent   = $('preview-content');
+      const breadcrumb       = $('breadcrumb');
+      const viewingRepoName  = $('viewing-repo-name');
+      const resultTitle      = $('result-title');
+      const readmeContainer  = $('readme-container');
+      const readmeContent    = $('readme-content');
+      const modeUser         = $('modeUser');
+      const modeRepo         = $('modeRepo');
+      const loadMoreContainer = $('load-more-container');
+      const loadMoreBtn      = $('load-more-btn');
+      const repoCountLabel   = $('repo-count-label');
+      const dlCurrentFolderBtn = $('dl-current-folder-btn');
+      const dlFileBtn        = $('dl-file-btn');
+      const previewFilename  = $('preview-filename');
+      const dlToast          = $('dl-toast');
+      const dlToastTitle     = $('dl-toast-title');
+      const dlToastBar       = $('dl-toast-bar');
+      const dlToastMsg       = $('dl-toast-msg');
+      const refSelect        = $('ref-select');
+      const codePanel        = $('code-panel');
+      const releasesPanel    = $('releases-panel');
+      const releaseList      = $('release-list');
+      const releasesMoreBtn  = $('releases-more');
+      const repoTabs         = document.querySelectorAll('.repo-tab');
 
       // ─── State ───────────────────────────────────────────────────────────────
       let currentRepos    = [];
       let displayedCount  = 0;
       const PAGE_SIZE     = 12;  // repos shown before "Load More"
       let activeRepoPath  = "";
-      let currentBranch   = "main";
+      let currentRef      = { name: 'main', type: 'branch' };  // branch or tag being browsed
+      let defaultBranch   = 'main';
       let pathStack       = [];
       let searchMode      = "user";
-      let currentUserLogin = "";
       let currentSearchKeywords = "";
       let currentPage     = 1;    // for search mode pagination
       let totalSearchCount = 0;
       let isLoadingMore   = false;
+      let releasePage     = 1;
+      let releasesLoadedFor = "";
+      let repoOpenToken   = 0;    // ignore late responses from a repo we already left
+
+      // Full ref when we know whether it's a branch or a tag, otherwise the bare name (from pasted links).
+      const refPath = () => currentRef.type === 'unknown'
+        ? currentRef.name
+        : `refs/${currentRef.type === 'tag' ? 'tags' : 'heads'}/${currentRef.name}`;
+      const rawUrl = (path) => `https://raw.githubusercontent.com/${activeRepoPath}/${refPath()}/${encPath(path)}`;
+      const zipUrl = (owner, repo, ref) => `https://codeload.github.com/${owner}/${repo}/zip/${ref}`;
 
       // ─── Mode toggle ─────────────────────────────────────────────────────────
       modeUser.onclick = () => {
@@ -683,8 +836,8 @@
       };
 
       // ─── Status helpers ───────────────────────────────────────────────────────
-      const showStatus = (msg) => {
-        statusDiv.innerHTML = `<div class="loading-spinner">${msg}</div>`;
+      const showStatus = (msg, isError = false) => {
+        statusDiv.innerHTML = `<div class="loading-spinner${isError ? ' error-msg' : ''}">${esc(msg)}</div>`;
       };
       const clearStatus = () => statusDiv.innerHTML = '';
 
@@ -709,23 +862,92 @@
         toastTimer = setTimeout(() => dlToast.classList.remove('show'), delay);
       }
 
+      // ─── Markdown ─────────────────────────────────────────────────────────────
+      // Resolve a relative link inside the repo, e.g. ("docs", "../img/a.png") -> "img/a.png"
+      function resolveRepoPath(baseDir, rel) {
+        const clean = rel.split(/[?#]/)[0];
+        const parts = clean.startsWith('/') ? [] : (baseDir ? baseDir.split('/') : []);
+        for (const seg of clean.split('/')) {
+          if (!seg || seg === '.') continue;
+          if (seg === '..') parts.pop(); else parts.push(decodeURIComponent(seg));
+        }
+        return parts.join('/');
+      }
+
+      const isExternal = (url) => /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(url);
+
+      // Render untrusted Markdown safely. Relative images load from raw.githubusercontent.com,
+      // relative links open inside GitView.
+      function renderMarkdown(el, markdown, baseDir = null) {
+        el.innerHTML = DOMPurify.sanitize(marked.parse(markdown));
+        el.querySelectorAll('img[src]').forEach(img => {
+          const src = img.getAttribute('src');
+          if (baseDir !== null && !isExternal(src)) img.src = rawUrl(resolveRepoPath(baseDir, src));
+        });
+        el.querySelectorAll('a[href]').forEach(a => {
+          const href = a.getAttribute('href');
+          if (href.startsWith('#')) return;
+          if (baseDir !== null && !isExternal(href)) {
+            a.onclick = (e) => { e.preventDefault(); openRepoPath(resolveRepoPath(baseDir, href)); };
+            return;
+          }
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+        });
+        el.querySelectorAll('pre code').forEach(block => {
+          block.style.whiteSpace = 'pre';
+          Prism.highlightElement(block);
+        });
+      }
+
       // ─── Search ───────────────────────────────────────────────────────────────
+      // Accepts github.com links (repo, tree, blob, releases) and "owner/repo".
+      function parseRepoInput(text) {
+        const m = text.trim().match(
+          /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^/\s]+)\/([^/\s#?]+)(?:\/(tree|blob|releases)(?:\/(?:tag\/)?([^/\s#?]+))?(?:\/([^\s#?]*))?)?/i
+        ) || text.trim().match(/^([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+)$/);
+        if (!m) return null;
+        return {
+          owner: m[1], repo: m[2].replace(/\.git$/, ''),
+          kind: m[3] ? m[3].toLowerCase() : null,
+          ref: m[4] ? decodeURIComponent(m[4]) : null,
+          path: m[5] ? decodeURIComponent(m[5].replace(/\/$/, '')) : ''
+        };
+      }
+
       const performSearch = async () => {
         const query = inputSearch.value.trim();
         if (!query) return;
+
+        // A profile link like github.com/someone goes to user mode.
+        const profile = query.match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([A-Za-z0-9-]+)\/?$/i);
+        if (profile) { modeUser.onclick(); inputSearch.value = profile[1]; return performSearch(); }
+
+        const direct = parseRepoInput(query);
+        if (direct) {
+          showStatus('Opening repository...');
+          try {
+            const repo = await gh(`/repos/${encodeURIComponent(direct.owner)}/${encodeURIComponent(direct.repo)}`);
+            clearStatus();
+            await openRepoTree(repo.owner.login, repo.name, repo.default_branch, direct);
+          } catch (err) {
+            showStatus(`Error: ${err.message}`, true);
+          }
+          return;
+        }
 
         showStatus('Connecting to GitHub...');
         profileDisplay.style.display = 'none';
         treeViewer.style.display = 'none';
         profileCard.style.display = 'none';
         loadMoreContainer.style.display = 'none';
+        repoFilterInput.value = '';
         currentRepos = [];
         displayedCount = 0;
         currentPage = 1;
 
         try {
           if (searchMode === "user") {
-            currentUserLogin = query;
             await fetchUserData(query);
           } else {
             currentSearchKeywords = query;
@@ -734,18 +956,16 @@
           clearStatus();
           profileDisplay.style.display = 'block';
         } catch (err) {
-          showStatus(`<span style="color: #f85149;">Error: ${err.message}</span>`);
+          showStatus(`Error: ${err.message}`, true);
         }
       };
 
       async function fetchUserData(username) {
-        const userRes = await fetch(`https://api.github.com/users/${username}`);
-        if (!userRes.ok) throw new Error('User not found');
-        const userData = await userRes.json();
-
-        // Fetch up to 100 per page, could paginate further if needed
-        const repoRes = await fetch(`https://api.github.com/users/${username}/repos?sort=updated&per_page=100`);
-        currentRepos = await repoRes.json();
+        const user = encodeURIComponent(username);
+        const userData = await gh(`/users/${user}`).catch(e => {
+          throw new Error(e.message === 'Not found' ? 'User not found' : e.message);
+        });
+        currentRepos = await gh(`/users/${user}/repos?sort=updated&per_page=100`);
         displayProfile(userData);
         resultTitle.textContent = `${userData.login}'s Repositories`;
         displayedCount = 0;
@@ -753,11 +973,9 @@
       }
 
       async function fetchRepoData(keywords, page, append) {
-        const res = await fetch(
-          `https://api.github.com/search/repositories?q=${encodeURIComponent(keywords)}&sort=stars&order=desc&per_page=30&page=${page}`
+        const data = await gh(
+          `/search/repositories?q=${encodeURIComponent(keywords)}&sort=stars&order=desc&per_page=30&page=${page}`
         );
-        if (!res.ok) throw new Error('Search failed');
-        const data = await res.json();
         totalSearchCount = data.total_count;
         if (append) {
           currentRepos = currentRepos.concat(data.items);
@@ -769,40 +987,44 @@
         renderRepoPage();
       }
 
+      function repoCard(repo) {
+        const card = document.createElement('div');
+        card.className = 'repo-card';
+        const branch = repo.default_branch || 'main';
+        card.innerHTML = `
+          <div>
+            <div class="repo-title-container">
+              <span class="repo-owner">${esc(repo.owner.login)} /</span>
+              <span class="repo-title">${esc(repo.name)}</span>
+            </div>
+            <p class="repo-description">${esc(repo.description || 'No description provided.')}</p>
+            <div class="repo-meta">
+              ${repo.language ? `<span class="lang-tag">${esc(repo.language)}</span>` : ''}
+              <span>⭐ ${Number(repo.stargazers_count || 0).toLocaleString()}</span>
+            </div>
+          </div>
+          <div class="action-btns">
+            <button class="view-btn">View Files</button>
+            <a href="${esc(zipUrl(repo.owner.login, repo.name, 'refs/heads/' + branch))}" class="download-link">ZIP</a>
+          </div>
+        `;
+        const open = () => openRepoTree(repo.owner.login, repo.name, branch);
+        card.querySelector('.view-btn').onclick = (e) => { e.stopPropagation(); open(); };
+        card.querySelector('.download-link').onclick = (e) => e.stopPropagation();
+        card.onclick = open;
+        return card;
+      }
+
       // Renders PAGE_SIZE repos at a time
       function renderRepoPage() {
         const slice = currentRepos.slice(displayedCount, displayedCount + PAGE_SIZE);
         if (displayedCount === 0) repoGrid.innerHTML = '';
-
-        slice.forEach(repo => {
-          const card = document.createElement('div');
-          card.className = 'repo-card';
-          const downloadUrl = `https://codeload.github.com/${repo.owner.login}/${repo.name}/zip/refs/heads/${repo.default_branch || 'main'}`;
-
-          card.innerHTML = `
-            <div>
-              <div class="repo-title-container">
-                <span class="repo-owner">${repo.owner.login} /</span>
-                <span class="repo-title">${repo.name}</span>
-              </div>
-              <p class="repo-description">${repo.description || 'No description provided.'}</p>
-              <div class="repo-meta">
-                ${repo.language ? `<span class="lang-tag">${repo.language}</span>` : ''}
-                <span>⭐ ${repo.stargazers_count.toLocaleString()}</span>
-              </div>
-            </div>
-            <div class="action-btns">
-              <button class="view-btn" onclick="event.stopPropagation(); openRepoTree('${repo.owner.login}', '${repo.name}', '${repo.default_branch || 'main'}')">View Files</button>
-              <a href="${downloadUrl}" class="download-link" onclick="event.stopPropagation()">ZIP</a>
-            </div>
-          `;
-          card.onclick = () => openRepoTree(repo.owner.login, repo.name, repo.default_branch || 'main');
-          repoGrid.appendChild(card);
-        });
-
+        slice.forEach(repo => repoGrid.appendChild(repoCard(repo)));
         displayedCount += slice.length;
         updateLoadMoreBtn();
       }
+
+      const LOAD_MORE_LABEL = `${icon('expand_more')} Load More Repositories`;
 
       function updateLoadMoreBtn() {
         const hasMore = displayedCount < currentRepos.length ||
@@ -810,20 +1032,20 @@
 
         if (hasMore) {
           loadMoreContainer.style.display = 'block';
+          loadMoreBtn.disabled = false;
+          loadMoreBtn.innerHTML = LOAD_MORE_LABEL;
           repoCountLabel.textContent = `Showing ${displayedCount} of ${
             searchMode === 'repo'
               ? totalSearchCount.toLocaleString() + ' results'
               : currentRepos.length + ' repositories'
           }`;
+        } else if (currentRepos.length > 0) {
+          loadMoreContainer.style.display = 'block';
+          loadMoreBtn.disabled = true;
+          loadMoreBtn.innerHTML = `${icon('check')} All loaded`;
+          repoCountLabel.textContent = `Showing all ${displayedCount} repositories`;
         } else {
-          if (currentRepos.length > 0) {
-            loadMoreContainer.style.display = 'block';
-            loadMoreBtn.disabled = true;
-            loadMoreBtn.innerHTML = `<span class="material-icons" style="font-size:18px;">check</span> All loaded`;
-            repoCountLabel.textContent = `Showing all ${displayedCount} repositories`;
-          } else {
-            loadMoreContainer.style.display = 'none';
-          }
+          loadMoreContainer.style.display = 'none';
         }
       }
 
@@ -831,7 +1053,7 @@
         if (isLoadingMore) return;
         isLoadingMore = true;
         loadMoreBtn.disabled = true;
-        loadMoreBtn.innerHTML = `<span class="material-icons" style="font-size:18px; animation: spin 1s linear infinite;">refresh</span> Loading...`;
+        loadMoreBtn.innerHTML = `${icon('refresh', 'spin')} Loading...`;
 
         try {
           if (searchMode === 'user') {
@@ -844,69 +1066,182 @@
           }
         } catch (e) {
           console.error(e);
+          currentPage = Math.max(1, currentPage - 1);
+          updateLoadMoreBtn();
+          repoCountLabel.textContent = `Could not load more: ${e.message}`;
         }
-
         isLoadingMore = false;
-        loadMoreBtn.disabled = false;
-        loadMoreBtn.innerHTML = `<span class="material-icons" style="font-size:18px;">expand_more</span> Load More Repositories`;
       };
 
       // ─── Profile ──────────────────────────────────────────────────────────────
       function displayProfile(user) {
         profileCard.style.display = 'flex';
         profileCard.innerHTML = `
-          <img src="${user.avatar_url}" class="avatar" alt="${user.login}">
+          <img src="${esc(user.avatar_url)}" class="avatar" alt="${esc(user.login)}">
           <div class="user-info">
-            <h2>${user.name || user.login}</h2>
-            <a href="${user.html_url}" target="_blank" class="user-link">@${user.login}</a>
+            <h2>${esc(user.name || user.login)}</h2>
+            <a href="${esc(user.html_url)}" target="_blank" rel="noopener noreferrer" class="user-link">@${esc(user.login)}</a>
           </div>
         `;
       }
 
-      // ─── Repo tree ────────────────────────────────────────────────────────────
-      async function openRepoTree(owner, repo, branch) {
-        activeRepoPath = `${owner}/${repo}`;
-        currentBranch = branch || 'main';
-        pathStack = [];
-        profileDisplay.style.display = 'none';
-        treeViewer.style.display = 'block';
-        viewingRepoName.textContent = repo;
-        readmeContainer.style.display = 'none';
+      // ─── Repo viewer ──────────────────────────────────────────────────────────
+      function resetPreview() {
         previewContent.innerHTML = '<p style="color: var(--text-secondary); text-align: center; margin-top: 100px;">Select a file to preview</p>';
         previewFilename.textContent = 'No file selected';
         dlFileBtn.classList.add('hidden');
-        dlFileBtn.href = '#';
+        dlFileBtn.removeAttribute('href');
+      }
 
+      // `target` (optional) comes from a pasted link: { kind, ref, path }
+      async function openRepoTree(owner, repo, branch, target = null) {
+        const token = ++repoOpenToken;
+        activeRepoPath = `${owner}/${repo}`;
+        defaultBranch = branch || 'main';
+        currentRef = { name: defaultBranch, type: 'branch' };
+        pathStack = [];
+        releasesLoadedFor = '';
+        profileDisplay.style.display = 'none';
+        treeViewer.style.display = 'block';
+        viewingRepoName.textContent = `${owner} / ${repo}`;
+        readmeContainer.style.display = 'none';
+        resetPreview();
+        setRefOptions([defaultBranch], []);
+        loadRefs(token);
+
+        if (target && target.kind === 'releases') {
+          switchTab('releases');
+          loadPath("");
+          return;
+        }
+        switchTab('code');
+        if (target && target.ref) {
+          // Paths in pasted links can't always be split from branch names that contain "/",
+          // so the first segment is taken as the ref.
+          currentRef = { name: target.ref, type: target.ref === defaultBranch ? 'branch' : 'unknown' };
+          ensureRefOption(currentRef);
+          if (target.path) { await openRepoPath(target.path); return; }
+        }
         await loadPath("");
       }
 
-      async function loadPath(path) {
-        treeList.innerHTML = '<p style="padding: 15px; font-size: 0.8rem; color: var(--text-secondary);">Loading contents...</p>';
-        try {
-          const res = await fetch(`https://api.github.com/repos/${activeRepoPath}/contents/${path}`);
-          const data = await res.json();
-          renderTree(data, path);
-          renderBreadcrumb();
+      // ─── Tabs ─────────────────────────────────────────────────────────────────
+      function switchTab(tab) {
+        repoTabs.forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+        codePanel.classList.toggle('hidden-panel', tab !== 'code');
+        releasesPanel.classList.toggle('hidden-panel', tab !== 'releases');
+        if (tab === 'releases' && releasesLoadedFor !== activeRepoPath) loadReleases(true);
+      }
+      repoTabs.forEach(t => t.onclick = () => switchTab(t.dataset.tab));
 
-          if (path === "") {
-            const readmeFile = data.find(f => f.name.toLowerCase() === 'readme.md');
-            if (readmeFile) fetchReadme(readmeFile.download_url);
-          }
+      // ─── Branch / tag picker ──────────────────────────────────────────────────
+      function setRefOptions(branches, tags) {
+        if (currentRef.type === 'unknown') {
+          if (branches.includes(currentRef.name)) currentRef.type = 'branch';
+          else if (tags.includes(currentRef.name)) currentRef.type = 'tag';
+        }
+        const opt = (type, name) =>
+          `<option value="${esc(type + ':' + name)}">${type === 'tag' ? '🏷 ' : ''}${esc(name)}</option>`;
+        refSelect.innerHTML =
+          `<optgroup label="Branches">${branches.map(b => opt('branch', b)).join('')}</optgroup>` +
+          (tags.length ? `<optgroup label="Tags">${tags.map(t => opt('tag', t)).join('')}</optgroup>` : '');
+        ensureRefOption(currentRef);
+      }
+
+      function ensureRefOption(ref) {
+        const value = `${ref.type}:${ref.name}`;
+        if (![...refSelect.options].some(o => o.value === value)) {
+          const o = document.createElement('option');
+          o.value = value;
+          o.textContent = (ref.type === 'tag' ? '🏷 ' : '') + ref.name;
+          o.title = 'Not in the first 100 branches/tags';
+          refSelect.appendChild(o);
+        }
+        refSelect.value = value;
+      }
+
+      async function loadRefs(token) {
+        try {
+          const [branches, tags] = await Promise.all([
+            gh(`/repos/${activeRepoPath}/branches?per_page=100`),
+            gh(`/repos/${activeRepoPath}/tags?per_page=100`)
+          ]);
+          if (token !== repoOpenToken) return;
+          const names = branches.map(b => b.name);
+          // Keep the default branch first.
+          names.sort((a, b) => (b === defaultBranch) - (a === defaultBranch));
+          setRefOptions(names, tags.map(t => t.name));
         } catch (e) {
-          treeList.innerHTML = '<p style="padding: 15px; color: #f85149;">Failed to load file list.</p>';
+          console.warn('Could not load branches/tags', e);
         }
       }
 
-      async function fetchReadme(url) {
+      function setRef(ref) {
+        currentRef = ref;
+        ensureRefOption(ref);
+        pathStack = [];
+        readmeContainer.style.display = 'none';
+        resetPreview();
+        loadPath("");
+      }
+
+      refSelect.onchange = () => {
+        const [type, ...rest] = refSelect.value.split(':');
+        setRef({ type, name: rest.join(':') });
+      };
+
+      // ─── File tree ────────────────────────────────────────────────────────────
+      const contentsUrl = (path) =>
+        `/repos/${activeRepoPath}/contents/${encPath(path)}?ref=${encodeURIComponent(currentRef.name)}`;
+
+      async function loadPath(path) {
+        const token = repoOpenToken;
+        treeList.innerHTML = '<p style="padding: 15px; font-size: 0.8rem; color: var(--text-secondary);">Loading contents...</p>';
+        try {
+          const data = await gh(contentsUrl(path));
+          if (token !== repoOpenToken) return;
+          renderTree(data, path);
+          renderBreadcrumb();
+
+          if (path === "" && Array.isArray(data)) {
+            const readmeFile = data.find(f => /^readme(\.md|\.markdown)?$/i.test(f.name));
+            if (readmeFile) fetchReadme(readmeFile.download_url, token);
+            else readmeContainer.style.display = 'none';
+          }
+        } catch (e) {
+          treeList.innerHTML = `<p style="padding: 15px; color: #f85149;">Failed to load file list. ${esc(e.message)}</p>`;
+        }
+      }
+
+      // Open a file or folder by its path in the repo (used by README links and pasted links).
+      async function openRepoPath(path) {
+        try {
+          const data = await gh(contentsUrl(path));
+          if (Array.isArray(data)) {
+            pathStack = path ? path.split('/') : [];
+            await loadPath(path);
+          } else {
+            const dir = path.split('/').slice(0, -1);
+            if (dir.join('/') !== pathStack.join('/')) {
+              pathStack = dir;
+              await loadPath(dir.join('/'));
+            }
+            previewFile(data);
+            document.getElementById('file-preview').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        } catch (e) {
+          showToast('Could not open link', `${path}: ${e.message}`, 0);
+          hideToast(3500);
+        }
+      }
+
+      async function fetchReadme(url, token) {
         try {
           const res = await fetch(url);
           const text = await res.text();
-          readmeContent.innerHTML = marked.parse(text);
+          if (token !== repoOpenToken) return;
+          renderMarkdown(readmeContent, text, '');
           readmeContainer.style.display = 'block';
-          readmeContent.querySelectorAll('pre code').forEach(block => {
-            block.style.whiteSpace = 'pre';
-            Prism.highlightElement(block);
-          });
         } catch (e) {
           console.error("Failed to load README", e);
         }
@@ -919,37 +1254,35 @@
         items.sort((a, b) => (b.type === 'dir') - (a.type === 'dir')).forEach(item => {
           const div = document.createElement('div');
           div.className = 'tree-item';
-
-          const icon = item.type === 'dir' ? 'folder' : 'insert_drive_file';
-          const iconClass = item.type === 'dir' ? 'folder' : 'file';
           const isDir = item.type === 'dir';
-
-          const dlBtn = document.createElement('button');
-          dlBtn.className = 'tree-item-dl' + (isDir ? ' folder-dl' : '');
-          dlBtn.innerHTML = `<span class="material-icons" style="font-size:12px;">${isDir ? 'folder_zip' : 'download'}</span>${isDir ? 'ZIP' : 'DL'}`;
-          dlBtn.title = isDir ? `Download folder "${item.name}" as ZIP` : `Download "${item.name}"`;
-
-          dlBtn.onclick = (e) => {
-            e.stopPropagation();
-            if (isDir) {
-              const folderPath = currentPath ? `${currentPath}/${item.name}` : item.name;
-              downloadFolder(folderPath, item.name);
-            } else {
-              downloadSingleFile(item.download_url, item.name);
-            }
-          };
+          const isFile = item.type === 'file';
 
           div.innerHTML = `
-            <span class="material-icons ${iconClass}">${icon}</span>
-            <span class="tree-item-name">${item.name}</span>
+            <span class="${isDir ? 'folder' : 'file'}">${icon(isDir ? 'folder' : isFile ? 'file' : 'link')}</span>
+            <span class="tree-item-name">${esc(item.name)}</span>
           `;
-          div.appendChild(dlBtn);
+
+          if (isDir || isFile) {
+            const dlBtn = document.createElement('button');
+            dlBtn.className = 'tree-item-dl' + (isDir ? ' folder-dl' : '');
+            dlBtn.innerHTML = `${icon(isDir ? 'folder_zip' : 'download')}${isDir ? 'ZIP' : 'DL'}`;
+            dlBtn.title = isDir ? `Download folder "${item.name}" as ZIP` : `Download "${item.name}"`;
+            dlBtn.onclick = (e) => {
+              e.stopPropagation();
+              if (isDir) downloadFolder(item.path, item.name);
+              else downloadSingleFile(item.download_url, item.name);
+            };
+            div.appendChild(dlBtn);
+          } else {
+            div.title = item.type === 'submodule' ? 'Git submodule (not browsable here)' : item.type;
+            div.style.opacity = '0.6';
+          }
 
           div.onclick = () => {
-            if (item.type === 'dir') {
+            if (isDir) {
               pathStack.push(item.name);
               loadPath(pathStack.join('/'));
-            } else {
+            } else if (isFile) {
               previewFile(item);
             }
           };
@@ -961,9 +1294,8 @@
       // ─── File preview ─────────────────────────────────────────────────────────
       async function previewFile(item) {
         previewContent.innerHTML = '<p style="text-align: center; margin-top: 50px; color: var(--text-secondary);">Opening file...</p>';
-        previewFilename.textContent = item.name;
+        previewFilename.textContent = item.path || item.name;
 
-        // Set up file download button
         dlFileBtn.href = item.download_url;
         dlFileBtn.download = item.name;
         dlFileBtn.onclick = (e) => {
@@ -972,34 +1304,158 @@
         };
         dlFileBtn.classList.remove('hidden');
 
-        const ext = item.name.split('.').pop().toLowerCase();
+        const ext = item.name.includes('.') ? item.name.split('.').pop().toLowerCase() : '';
 
-        if (['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp'].includes(ext)) {
-          previewContent.innerHTML = `<div class="img-container"><img src="${item.download_url}" class="preview-img" alt="${item.name}"></div>`;
-        } else {
-          try {
-            const res = await fetch(item.download_url);
-            const text = await res.text();
-
-            const langMap = {
-              'js': 'javascript', 'py': 'python', 'css': 'css', 'html': 'markup',
-              'json': 'json', 'ts': 'typescript', 'md': 'markup', 'sh': 'bash'
-            };
-            const langClass = langMap[ext] || 'text';
-
-            previewContent.innerHTML = '';
-            const pre = document.createElement('pre');
-            pre.className = `language-${langClass}`;
-            const code = document.createElement('code');
-            code.className = `language-${langClass}`;
-            code.textContent = text;
-            pre.appendChild(code);
-            previewContent.appendChild(pre);
-            Prism.highlightElement(code);
-          } catch (e) {
-            previewContent.innerHTML = `<p style="color: #f85149; text-align: center; margin-top: 50px;">Could not preview this file.</p>`;
-          }
+        if (['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'ico', 'bmp'].includes(ext)) {
+          previewContent.innerHTML = '<div class="img-container"><img class="preview-img"></div>';
+          const img = previewContent.querySelector('img');
+          img.src = item.download_url;
+          img.alt = item.name;
+          return;
         }
+        try {
+          const res = await fetch(item.download_url);
+          const text = await res.text();
+
+          if (ext === 'md' || ext === 'markdown') {
+            previewContent.innerHTML = '<div class="markdown-body"></div>';
+            const dir = (item.path || '').split('/').slice(0, -1).join('/');
+            renderMarkdown(previewContent.firstChild, text, dir);
+            return;
+          }
+
+          const langMap = {
+            'js': 'javascript', 'mjs': 'javascript', 'cjs': 'javascript', 'jsx': 'javascript',
+            'py': 'python', 'css': 'css', 'html': 'markup', 'htm': 'markup', 'xml': 'markup', 'svg': 'markup',
+            'json': 'json', 'ts': 'typescript', 'tsx': 'typescript', 'sh': 'bash', 'bash': 'bash'
+          };
+          const langClass = langMap[ext] || 'text';
+
+          previewContent.innerHTML = '';
+          const pre = document.createElement('pre');
+          pre.className = `language-${langClass}`;
+          const code = document.createElement('code');
+          code.className = `language-${langClass}`;
+          code.textContent = text;
+          pre.appendChild(code);
+          previewContent.appendChild(pre);
+          Prism.highlightElement(code);
+        } catch (e) {
+          previewContent.innerHTML = `<p style="color: #f85149; text-align: center; margin-top: 50px;">Could not preview this file.</p>`;
+        }
+      }
+
+      // ─── Releases ─────────────────────────────────────────────────────────────
+      const RELEASES_PER_PAGE = 10;
+
+      function formatBytes(n) {
+        if (n < 1024) return `${n} B`;
+        const units = ['KB', 'MB', 'GB'];
+        let i = -1;
+        do { n /= 1024; i++; } while (n >= 1024 && i < units.length - 1);
+        return `${n.toFixed(n < 10 ? 1 : 0)} ${units[i]}`;
+      }
+
+      async function loadReleases(reset) {
+        const token = repoOpenToken;
+        if (reset) {
+          releasePage = 1;
+          releasesLoadedFor = activeRepoPath;
+          releaseList.innerHTML = '<p class="panel-msg">Loading releases...</p>';
+          releasesMoreBtn.style.display = 'none';
+        }
+        releasesMoreBtn.disabled = true;
+        try {
+          const data = await gh(`/repos/${activeRepoPath}/releases?per_page=${RELEASES_PER_PAGE}&page=${releasePage}`);
+          if (token !== repoOpenToken) return;
+          if (reset) releaseList.innerHTML = '';
+          if (reset && data.length === 0) {
+            releaseList.innerHTML = '<p class="panel-msg">This repository has no releases. Tags (if any) are in the branch/tag picker on the Code tab.</p>';
+          }
+          data.forEach((r, i) => {
+            // The API lists newest first, so the first full release on page 1 is the latest.
+            const isLatest = reset && !r.prerelease && !r.draft &&
+              !data.slice(0, i).some(p => !p.prerelease && !p.draft);
+            releaseList.appendChild(releaseCard(r, isLatest));
+          });
+          releasesMoreBtn.style.display = data.length === RELEASES_PER_PAGE ? '' : 'none';
+          releasePage++;
+        } catch (e) {
+          if (reset) releaseList.innerHTML = `<p class="panel-msg error-msg">Could not load releases: ${esc(e.message)}</p>`;
+          else { showToast('Could not load more releases', e.message, 0); hideToast(3500); }
+          if (reset) releasesLoadedFor = '';
+        }
+        releasesMoreBtn.disabled = false;
+      }
+      releasesMoreBtn.onclick = () => loadReleases(false);
+
+      function releaseCard(r, isLatest) {
+        const card = document.createElement('div');
+        card.className = 'release-card';
+        const date = r.published_at || r.created_at;
+        const assets = r.assets || [];
+
+        const assetRows = assets.map(a => `
+          <li>
+            <a href="${esc(a.browser_download_url)}" target="_blank" rel="noopener noreferrer">${icon('download')} ${esc(a.name)}</a>
+            <span class="asset-info">${formatBytes(a.size)} · ${Number(a.download_count).toLocaleString()} downloads</span>
+          </li>`).join('');
+        const sourceRows = `
+          <li><a href="${esc(r.zipball_url)}">${icon('folder_zip')} Source code (zip)</a></li>
+          <li><a href="${esc(r.tarball_url)}">${icon('folder_zip')} Source code (tar.gz)</a></li>`;
+
+        card.innerHTML = `
+          <div class="release-head">
+            <div>
+              <h3>${esc(r.name || r.tag_name)}</h3>
+              <div class="release-meta">
+                <span>${icon('tag')} <code>${esc(r.tag_name)}</code></span>
+                ${date ? `<span>${esc(new Date(date).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }))}</span>` : ''}
+                ${r.author ? `<span>by ${esc(r.author.login)}</span>` : ''}
+              </div>
+            </div>
+            <div class="badges">
+              ${isLatest ? '<span class="badge latest">Latest</span>' : ''}
+              ${r.prerelease ? '<span class="badge pre">Pre-release</span>' : ''}
+              ${r.draft ? '<span class="badge pre">Draft</span>' : ''}
+            </div>
+          </div>
+          <div class="release-body markdown-body"></div>
+          <details class="release-assets"${isLatest ? ' open' : ''}>
+            <summary>Assets (${assets.length + 2})</summary>
+            <ul class="asset-list">${assetRows}${sourceRows}</ul>
+          </details>
+          <div class="release-actions">
+            <button class="ghost-btn browse-tag">${icon('code')} Browse files at ${esc(r.tag_name)}</button>
+          </div>
+        `;
+
+        const body = card.querySelector('.release-body');
+        if (r.body && r.body.trim()) {
+          renderMarkdown(body, r.body);
+          // Collapse long release notes after layout.
+          requestAnimationFrame(() => {
+            if (body.scrollHeight > 420) {
+              body.classList.add('collapsed');
+              const btn = document.createElement('button');
+              btn.className = 'text-btn';
+              btn.textContent = 'Show full release notes';
+              btn.onclick = () => {
+                const collapsed = body.classList.toggle('collapsed');
+                btn.textContent = collapsed ? 'Show full release notes' : 'Show less';
+              };
+              body.after(btn);
+            }
+          });
+        } else {
+          body.innerHTML = '<p class="release-empty-notes">No release notes.</p>';
+        }
+
+        card.querySelector('.browse-tag').onclick = () => {
+          switchTab('code');
+          setRef({ name: r.tag_name, type: 'tag' });
+        };
+        return card;
       }
 
       // ─── Download: single file ─────────────────────────────────────────────────
@@ -1007,6 +1463,7 @@
         showToast(`Downloading ${filename}`, 'Fetching file...', 30);
         try {
           const res = await fetch(url);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const blob = await res.blob();
           updateToast('Saving...', 80);
           triggerDownload(blob, filename);
@@ -1037,9 +1494,7 @@
       }
 
       async function collectFilesIntoZip(zip, apiPath, zipPath, progress) {
-        const res = await fetch(`https://api.github.com/repos/${activeRepoPath}/contents/${apiPath}`);
-        if (!res.ok) throw new Error(`API error for path: ${apiPath}`);
-        const items = await res.json();
+        const items = await gh(contentsUrl(apiPath));
         if (!Array.isArray(items)) throw new Error('Unexpected API response');
 
         progress.total += items.filter(i => i.type === 'file').length;
@@ -1048,9 +1503,8 @@
           if (item.type === 'file') {
             try {
               const fileRes = await fetch(item.download_url);
-              const fileBlob = await fileRes.blob();
-              const arrayBuffer = await fileBlob.arrayBuffer();
-              zip.file(`${zipPath}/${item.name}`, arrayBuffer);
+              if (!fileRes.ok) throw new Error(`HTTP ${fileRes.status}`);
+              zip.file(`${zipPath}/${item.name}`, await fileRes.arrayBuffer());
               progress.done++;
               const pct = Math.min(85, 5 + (progress.done / Math.max(progress.total, 1)) * 80);
               updateToast(`Fetching files (${progress.done}/${progress.total})...`, pct);
@@ -1067,16 +1521,17 @@
 
       // ─── Download: current folder button ──────────────────────────────────────
       dlCurrentFolderBtn.onclick = () => {
-        const folderName = pathStack.length > 0 ? pathStack[pathStack.length - 1] : activeRepoPath.split('/')[1];
+        const [owner, repo] = activeRepoPath.split('/');
         const apiPath = pathStack.join('/');
         if (apiPath === '') {
-          // Root: use full repo ZIP via codeload
-          const owner = activeRepoPath.split('/')[0];
-          const repo = activeRepoPath.split('/')[1];
-          const url = `https://codeload.github.com/${owner}/${repo}/zip/refs/heads/${currentBranch}`;
-          window.open(url, '_blank');
+          // Root: full repo ZIP at the selected branch/tag via codeload
+          const a = document.createElement('a');
+          a.href = zipUrl(owner, repo, refPath());
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.click();
         } else {
-          downloadFolder(apiPath, folderName);
+          downloadFolder(apiPath, pathStack[pathStack.length - 1]);
         }
       };
 
@@ -1119,12 +1574,18 @@
 
       // ─── Events ───────────────────────────────────────────────────────────────
       closeTree.onclick = () => {
+        repoOpenToken++;
         treeViewer.style.display = 'none';
-        profileDisplay.style.display = 'block';
+        if (currentRepos.length) profileDisplay.style.display = 'block';
       };
 
       repoFilterInput.addEventListener('input', (e) => {
         const term = e.target.value.toLowerCase();
+        if (!term) {
+          displayedCount = 0;
+          renderRepoPage();
+          return;
+        }
         const filtered = currentRepos.filter(repo =>
           repo.name.toLowerCase().includes(term) ||
           (repo.description && repo.description.toLowerCase().includes(term)) ||
@@ -1132,40 +1593,16 @@
         );
         // Render filtered set directly (no pagination when filtering)
         repoGrid.innerHTML = '';
+        loadMoreContainer.style.display = 'none';
         if (filtered.length === 0) {
           repoGrid.innerHTML = '<p style="padding: 20px; color: var(--text-secondary);">No repositories match that filter.</p>';
-          loadMoreContainer.style.display = 'none';
           return;
         }
-        filtered.forEach(repo => {
-          const card = document.createElement('div');
-          card.className = 'repo-card';
-          const downloadUrl = `https://codeload.github.com/${repo.owner.login}/${repo.name}/zip/refs/heads/${repo.default_branch || 'main'}`;
-          card.innerHTML = `
-            <div>
-              <div class="repo-title-container">
-                <span class="repo-owner">${repo.owner.login} /</span>
-                <span class="repo-title">${repo.name}</span>
-              </div>
-              <p class="repo-description">${repo.description || 'No description provided.'}</p>
-              <div class="repo-meta">
-                ${repo.language ? `<span class="lang-tag">${repo.language}</span>` : ''}
-                <span>⭐ ${repo.stargazers_count.toLocaleString()}</span>
-              </div>
-            </div>
-            <div class="action-btns">
-              <button class="view-btn" onclick="event.stopPropagation(); openRepoTree('${repo.owner.login}', '${repo.name}', '${repo.default_branch || 'main'}')">View Files</button>
-              <a href="${downloadUrl}" class="download-link" onclick="event.stopPropagation()">ZIP</a>
-            </div>
-          `;
-          card.onclick = () => openRepoTree(repo.owner.login, repo.name, repo.default_branch || 'main');
-          repoGrid.appendChild(card);
-        });
-        loadMoreContainer.style.display = 'none';
+        filtered.forEach(repo => repoGrid.appendChild(repoCard(repo)));
       });
 
       searchBtn.onclick = performSearch;
-      inputSearch.onkeypress = (e) => { if (e.key === 'Enter') performSearch(); };
+      inputSearch.onkeydown = (e) => { if (e.key === 'Enter') performSearch(); };
     </script>
   </body>
 </html>
